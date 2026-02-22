@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # 1. Database එක (PostgreSQL)
+  postgres-db:
+    image: postgres:15
+    container_name: postgres_container
+    restart: always
+    environment:
+      POSTGRES_DB: my_database_name        # මෙතනට ඔයාගේ DB නම දෙන්න
+      POSTGRES_USER: my_db_user            # Username එක
+      POSTGRES_PASSWORD: my_db_password    # Password එක
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Data සේව් වෙලා තියෙන්න
+
+  # 2. Spring Boot Application එක
+  spring-app:
+    build: .
+    container_name: spring_boot_container
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres-db
+    environment:
+      # Database එකට කනෙක්ට් වෙන URL එක (සර්වර් එකේ නම postgres-db විය යුතුයි)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/my_database_name
+      SPRING_DATASOURCE_USERNAME: my_db_user
+      SPRING_DATASOURCE_PASSWORD: my_db_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+volumes:
+  postgres_data:
